@@ -1,3 +1,4 @@
+export { useLibraryStore } from './model/useLibraryStore'
 export {
   isReadingStatus,
   READING_STATUSES,
