@@ -1,0 +1,49 @@
+:root {
+  --bt-bg: #f8fafc;
+  --bt-surface: #ffffff;
+  --bt-border: #e2e8f0;
+  --bt-text: #0f172a;
+  --bt-text-muted: #475569;
+  --bt-accent: #10b981;
+}
+
+.app-dark {
+  --bt-bg: #0f172a;
+  --bt-surface: #1e293b;
+  --bt-border: #334155;
+  --bt-text: #f1f5f9;
+  --bt-text-muted: #94a3b8;
+  --bt-accent: #34d399;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
+    sans-serif;
+  background-color: var(--bt-bg);
+  color: var(--bt-text);
+  line-height: 1.5;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bt-container {
+  width: 100%;
+  max-width: $container-max-width;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
