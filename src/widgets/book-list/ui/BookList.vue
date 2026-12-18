@@ -63,8 +63,8 @@ const emit = defineEmits<{
   }
 
   @media (max-width: $breakpoint-sm) {
-    grid-template-columns: 1fr;
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
   }
 }
 </style>
