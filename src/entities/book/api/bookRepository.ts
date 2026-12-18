@@ -1,8 +1,8 @@
 import { openLibraryClient } from '@/shared/api'
 import { API_CONFIG } from '@/shared/config'
-import type { BooksSearchParams, BooksSearchResult } from '../model/types'
-import type { OpenLibrarySearchResponseDto } from './bookDto'
-import { mapSearchResponseDtoToResult } from './bookMapper'
+import type { BookDetails, BooksSearchParams, BooksSearchResult } from '../model/types'
+import type { OpenLibrarySearchResponseDto, OpenLibraryWorkDto } from './bookDto'
+import { mapSearchResponseDtoToResult, mapWorkDtoToBookDetails } from './bookMapper'
 
 const SEARCH_FIELDS = [
   'key',
@@ -39,5 +39,14 @@ export const bookRepository = {
     })
 
     return mapSearchResponseDtoToResult(dto, page, limit)
+  },
+
+  async getBookDetails(id: string, signal?: AbortSignal): Promise<BookDetails> {
+    const dto = await openLibraryClient.get<OpenLibraryWorkDto>(
+      `/works/${encodeURIComponent(id)}.json`,
+      { signal },
+    )
+
+    return mapWorkDtoToBookDetails(dto)
   },
 }

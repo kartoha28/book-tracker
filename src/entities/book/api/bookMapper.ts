@@ -1,6 +1,11 @@
+import { readOpenLibraryText } from '@/shared/api'
 import { getBookCoverUrl } from '@/shared/config'
-import type { Book, BooksSearchResult } from '../model/types'
-import type { OpenLibraryBookDocDto, OpenLibrarySearchResponseDto } from './bookDto'
+import type { Book, BookDetails, BooksSearchResult } from '../model/types'
+import type {
+  OpenLibraryBookDocDto,
+  OpenLibrarySearchResponseDto,
+  OpenLibraryWorkDto,
+} from './bookDto'
 
 export function extractWorkId(key: string): string {
   return key.replace(/^\/works\//, '').trim()
@@ -44,5 +49,24 @@ export function mapSearchResponseDtoToResult(
     page,
     limit,
     totalPages,
+  }
+}
+
+const MAX_SUBJECTS = 12
+
+export function mapWorkDtoToBookDetails(dto: OpenLibraryWorkDto): BookDetails {
+  const coverId = dto.covers?.find((id) => id > 0)
+
+  return {
+    id: extractWorkId(dto.key),
+    title: dto.title.trim(),
+    description: readOpenLibraryText(dto.description),
+    coverUrl: getBookCoverUrl(coverId, 'L'),
+    subjects: (dto.subjects ?? []).slice(0, MAX_SUBJECTS),
+    firstPublishDate: dto.first_publish_date ?? null,
+    authorIds: (dto.authors ?? [])
+      .map((entry) => (entry.author ? extractAuthorId(entry.author.key) : ''))
+      .filter(Boolean),
+    links: (dto.links ?? []).filter((link) => Boolean(link.url)),
   }
 }
