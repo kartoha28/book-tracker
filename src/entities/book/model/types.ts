@@ -28,3 +28,20 @@ export interface BooksSearchResult {
   limit: number
   totalPages: number
 }
+
+
+export interface BookLink {
+  title: string
+  url: string
+}
+
+export interface BookDetails {
+  id: string
+  title: string
+  description: string | null
+  coverUrl: string | null
+  subjects: string[]
+  firstPublishDate: string | null
+  authorIds: string[]
+  links: BookLink[]
+}
