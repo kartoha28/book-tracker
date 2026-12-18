@@ -1,2 +1,2 @@
-// Public API for shared utilities and composables
-export {}
+export { useDebounce } from './useDebounce'
+export type { UseDebounceResult } from './useDebounce'
