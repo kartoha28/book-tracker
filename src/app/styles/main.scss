@@ -47,3 +47,20 @@ a {
   margin: 0 auto;
   padding: 0 1rem;
 }
+
+@media (max-width: $breakpoint-sm) {
+  .p-toast {
+    width: calc(100vw - 2rem);
+    max-width: calc(100vw - 2rem);
+  }
+
+  .p-toast-message-content,
+  .p-toast-message-text {
+    min-width: 0;
+  }
+
+  .p-toast-message-text,
+  .p-toast-detail {
+    overflow-wrap: anywhere;
+  }
+}
