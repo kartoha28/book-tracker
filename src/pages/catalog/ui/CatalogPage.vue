@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Book } from '@/entities/book'
+import { SearchBooks } from '@/features/search-books'
 import { BookList } from '@/widgets/book-list'
 import { useBooksQuery } from '../model/useBooksQuery'
 
@@ -9,7 +10,7 @@ defineOptions({ name: 'CatalogPage' })
 
 const router = useRouter()
 
-const { books, total, query, loading, error, isEmpty, retry } = useBooksQuery()
+const { books, total, query, loading, error, isEmpty, setQuery, retry } = useBooksQuery()
 
 const summaryText = computed(() => {
   if (loading.value) {
@@ -41,6 +42,10 @@ function handleSelectBook(book: Book): void {
       <div class="catalog-page__heading">
         <h1 class="catalog-page__title">Каталог книг</h1>
         <p class="catalog-page__summary">{{ summaryText }}</p>
+      </div>
+
+      <div class="catalog-page__toolbar">
+        <SearchBooks :model-value="query" @update:model-value="setQuery" />
       </div>
     </header>
 
@@ -86,6 +91,20 @@ function handleSelectBook(book: Book): void {
     margin: 0;
     color: var(--bt-text-muted);
     font-size: 0.92rem;
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1 1 20rem;
+    justify-content: flex-end;
+
+    @media (max-width: $breakpoint-md) {
+      flex-basis: 100%;
+      justify-content: stretch;
+    }
   }
 }
 </style>
