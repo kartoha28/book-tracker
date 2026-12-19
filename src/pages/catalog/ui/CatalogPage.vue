@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onActivated, onDeactivated, ref } from 'vue'
+import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import type { Book } from '@/entities/book'
+import { prefetchBookDetails, type Book } from '@/entities/book'
 import { SearchBooks } from '@/features/search-books'
 import { SortBooks } from '@/features/sort-books'
 import { AppPagination } from '@/shared/ui'
@@ -67,6 +67,28 @@ function handleSelectBook(book: Book): void {
   void router.push({ name: 'book-details', params: { id: book.id } })
 }
 
+/** Затримка, щоб не вантажити кожну книгу, над якою мишка просто пролітає */
+const PREFETCH_DELAY_MS = 200
+let prefetchTimer: ReturnType<typeof setTimeout> | null = null
+
+function cancelPrefetch(): void {
+  if (prefetchTimer !== null) {
+    clearTimeout(prefetchTimer)
+    prefetchTimer = null
+  }
+}
+
+function handleHoverBook(book: Book): void {
+  cancelPrefetch()
+  prefetchTimer = setTimeout(() => {
+    prefetchTimer = null
+    prefetchBookDetails(book.id)
+  }, PREFETCH_DELAY_MS)
+}
+
+onDeactivated(cancelPrefetch)
+onBeforeUnmount(cancelPrefetch)
+
 function handlePageChange(nextPage: number): void {
   setPage(nextPage)
   window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -94,6 +116,7 @@ function handlePageChange(nextPage: number): void {
       :empty="isEmpty"
       :empty-text="emptyText"
       @select="handleSelectBook"
+      @hover="handleHoverBook"
       @retry="retry"
     />
 

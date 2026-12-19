@@ -1,6 +1,6 @@
 import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
 import { authorRepository, type Author } from '@/entities/author'
-import { bookRepository, type BookDetails } from '@/entities/book'
+import { getBookDetailsCached, type BookDetails } from '@/entities/book'
 import { ApiError } from '@/shared/api'
 
 const MAX_AUTHORS = 3
@@ -55,7 +55,7 @@ export function useBookDetails(bookId: Ref<string>) {
     isAuthorsLoading.value = false
 
     try {
-      const details = await bookRepository.getBookDetails(bookId.value, currentController.signal)
+         const details = await getBookDetailsCached(bookId.value, currentController.signal)
       book.value = details
       isLoading.value = false
 
