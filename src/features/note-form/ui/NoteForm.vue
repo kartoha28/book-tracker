@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { RouterLink } from 'vue-router'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
 import { z } from 'zod'
 import type { Note } from '@/entities/note'
+import { useLibraryStore } from '@/entities/library'
 
 const props = defineProps<{
   note?: Note | null
@@ -15,9 +18,40 @@ const emit = defineEmits<{
   cancel: []
 }>()
 
+const libraryStore = useLibraryStore()
+const { entries } = storeToRefs(libraryStore)
+
+const bookOptions = computed(() => {
+  const options = entries.value.map(({ id, title, authorNames }) => ({
+    id,
+    title,
+    authorNames,
+    isInLibrary: true,
+  }))
+
+  if (props.note && !options.some((book) => book.id === props.note?.bookId)) {
+    options.unshift({
+      id: props.note.bookId,
+      title: props.note.bookTitle,
+      authorNames: [],
+      isInLibrary: false,
+    })
+  }
+
+  return options
+})
+
 const validationSchema = toTypedSchema(
   z.object({
-    bookId: z.string().trim().min(1, 'Вкажіть ID книги.').max(100, 'ID книги задовгий.'),
+    bookId: z
+      .string()
+      .trim()
+      .min(1, 'Оберіть книгу з бібліотеки.')
+      .max(100, 'ID книги задовгий.')
+      .refine(
+        (id) => bookOptions.value.some((book) => book.id === id),
+        'Оберіть книгу зі списку.',
+      ),
     bookTitle: z
       .string()
       .trim()
@@ -41,8 +75,13 @@ const { defineField, errors, handleSubmit, resetForm } = useForm({
 })
 
 const [bookId, bookIdAttrs] = defineField('bookId')
-const [bookTitle, bookTitleAttrs] = defineField('bookTitle')
+const [bookTitle] = defineField('bookTitle')
 const [content, contentAttrs] = defineField('content')
+
+watch(bookId, (selectedId) => {
+  const selectedBook = bookOptions.value.find((book) => book.id === selectedId)
+  bookTitle.value = selectedBook?.title ?? ''
+})
 
 watch(
   () => props.note,
@@ -66,36 +105,31 @@ const submitForm = handleSubmit((values) => {
   <form class="note-form" novalidate @submit="submitForm">
     <h2 class="note-form__title">{{ note ? 'Редагувати нотатку' : 'Нова нотатка' }}</h2>
 
+    <p v-if="entries.length === 0 && !note" class="note-form__hint">
+      Щоб створити нотатку, спочатку додай книгу до бібліотеки.
+      <RouterLink :to="{ name: 'catalog' }">Перейти до каталогу</RouterLink>
+    </p>
+
     <div class="note-form__field">
-      <label class="note-form__label" for="note-book-id">ID книги</label>
-      <input
+      <label class="note-form__label" for="note-book-id">Книга з бібліотеки</label>
+      <select
         id="note-book-id"
         v-model="bookId"
         v-bind="bookIdAttrs"
         class="note-form__input"
         :disabled="Boolean(note) || submitting"
-        autocomplete="off"
         :aria-invalid="Boolean(errors.bookId)"
         :aria-describedby="errors.bookId ? 'note-book-id-error' : undefined"
-      />
+      >
+        <option value="" disabled>Оберіть книгу</option>
+        <option v-for="book in bookOptions" :key="book.id" :value="book.id">
+          {{ book.title }}
+          <template v-if="book.authorNames.length"> — {{ book.authorNames.join(', ') }}</template>
+          <template v-else-if="!book.isInLibrary"> — більше не в бібліотеці</template>
+        </option>
+      </select>
       <small v-if="errors.bookId" id="note-book-id-error" class="note-form__error">
         {{ errors.bookId }}
-      </small>
-    </div>
-
-    <div class="note-form__field">
-      <label class="note-form__label" for="note-book-title">Назва книги</label>
-      <input
-        id="note-book-title"
-        v-model="bookTitle"
-        v-bind="bookTitleAttrs"
-        class="note-form__input"
-        :disabled="Boolean(note) || submitting"
-        :aria-invalid="Boolean(errors.bookTitle)"
-        :aria-describedby="errors.bookTitle ? 'note-book-title-error' : undefined"
-      />
-      <small v-if="errors.bookTitle" id="note-book-title-error" class="note-form__error">
-        {{ errors.bookTitle }}
       </small>
     </div>
 
@@ -116,7 +150,11 @@ const submitForm = handleSubmit((values) => {
     </div>
 
     <div class="note-form__actions">
-      <button type="submit" class="note-form__submit" :disabled="submitting">
+      <button
+        type="submit"
+        class="note-form__submit"
+        :disabled="submitting || bookOptions.length === 0"
+      >
         <i v-if="submitting" class="pi pi-spin pi-spinner" aria-hidden="true" />
         {{ submitting ? 'Збереження…' : note ? 'Зберегти зміни' : 'Зберегти нотатку' }}
       </button>
@@ -147,6 +185,17 @@ const submitForm = handleSubmit((values) => {
     font-size: 1.15rem;
   }
 
+  &__hint {
+    margin: 0;
+    color: var(--bt-text-muted);
+    line-height: 1.5;
+
+    a {
+      color: var(--bt-accent);
+      font-weight: 600;
+    }
+  }
+
   &__field {
     display: grid;
     gap: 0.35rem;
@@ -158,6 +207,7 @@ const submitForm = handleSubmit((values) => {
 
   &__input {
     width: 100%;
+    min-height: 2.75rem;
     padding: 0.65rem 0.75rem;
     border: 1px solid var(--bt-border);
     border-radius: $border-radius-sm;
