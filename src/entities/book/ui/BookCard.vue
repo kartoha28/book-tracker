@@ -149,7 +149,11 @@ function handleImageError(): void {
 
   &__cover-wrapper {
     position: relative;
-    height: 225px;
+    height: 240px;
+    padding: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background-color: var(--bt-bg);
     overflow: hidden;
   }
@@ -157,10 +161,13 @@ function handleImageError(): void {
   &__cover {
     position: relative;
     z-index: 1;
-    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
     height: 100%;
-    object-fit: cover;
-    object-position: center top;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
     display: block;
     opacity: 0;
     transition: opacity 0.2s ease;
@@ -265,9 +272,10 @@ function handleImageError(): void {
     }
 
     &__cover-wrapper {
-      width: 92px;
+      width: 96px;
       height: auto;
       min-height: 132px;
+      padding: 0.4rem;
       flex-shrink: 0;
     }
 

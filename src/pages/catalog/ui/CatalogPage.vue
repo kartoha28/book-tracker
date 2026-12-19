@@ -89,32 +89,6 @@ function handleHoverBook(book: Book): void {
 onDeactivated(cancelPrefetch)
 onBeforeUnmount(cancelPrefetch)
 
-interface QuickTopic {
-  label: string
-  query: string
-}
-
-const QUICK_TOPICS: readonly QuickTopic[] = [
-  { label: 'Усі', query: '' },
-  { label: 'Фентезі', query: 'subject:fantasy' },
-  { label: 'Наукова фантастика', query: 'subject:science_fiction' },
-  { label: 'Класика', query: 'subject:classics' },
-  { label: 'Детективи', query: 'subject:mystery' },
-  { label: 'Історія', query: 'subject:history' },
-  { label: 'Психологія', query: 'subject:psychology' },
-]
-
-function isTopicActive(topicQuery: string): boolean {
-  return query.value.trim().toLowerCase() === topicQuery.toLowerCase()
-}
-
-function handleTopicSelect(topicQuery: string): void {
-  if (isTopicActive(topicQuery)) {
-    return
-  }
-  setQuery(topicQuery)
-}
-
 function handlePageChange(nextPage: number): void {
   setPage(nextPage)
   window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -132,22 +106,6 @@ function handlePageChange(nextPage: number): void {
       <div class="catalog-page__toolbar">
         <SearchBooks :model-value="query" @update:model-value="setQuery" />
         <SortBooks :model-value="sort" :disabled="loading" @update:model-value="setSort" />
-      </div>
-
-      <div class="catalog-page__topics" role="group" aria-label="Швидкі добірки за темами">
-        <button
-          v-for="topic in QUICK_TOPICS"
-          :key="topic.label"
-          type="button"
-          :class="[
-            'catalog-page__topic-chip',
-            { 'catalog-page__topic-chip--active': isTopicActive(topic.query) },
-          ]"
-          :disabled="loading"
-          @click="handleTopicSelect(topic.query)"
-        >
-          {{ topic.label }}
-        </button>
       </div>
     </header>
 
@@ -214,49 +172,6 @@ function handlePageChange(nextPage: number): void {
     @media (max-width: $breakpoint-sm) {
       flex-direction: column;
       align-items: stretch;
-    }
-  }
-
-  &__topics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  &__topic-chip {
-    padding: 0.35rem 0.8rem;
-    border: 1px solid var(--bt-border);
-    border-radius: 999px;
-    background-color: var(--bt-surface);
-    color: var(--bt-text-muted);
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition:
-      border-color 0.15s ease,
-      color 0.15s ease,
-      background-color 0.15s ease;
-
-    &:hover:not(:disabled) {
-      border-color: var(--bt-accent);
-      color: var(--bt-accent);
-    }
-
-    &--active {
-      border-color: var(--bt-accent);
-      background-color: var(--bt-accent);
-      color: #fff;
-
-      &:hover:not(:disabled) {
-        color: #fff;
-        background-color: var(--bt-accent-hover);
-      }
-    }
-
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
     }
   }
 }
