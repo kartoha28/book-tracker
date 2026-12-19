@@ -10,6 +10,9 @@ import App from './App.vue'
 import { router } from './router'
 import './styles/main.scss'
 
+const isDarkMode = localStorage.getItem('book-tracker-theme') === 'dark'
+document.documentElement.classList.toggle('app-dark', isDarkMode)
+
 const app = createApp(App)
 
 const pinia = createPinia()
