@@ -60,7 +60,28 @@ function handlePage(event: PageState): void {
 
   :deep(.p-paginator) {
     background: transparent;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+  }
+
+  @media (max-width: $breakpoint-sm) {
+    :deep(.p-paginator) {
+      flex-wrap: nowrap;
+      gap: 0;
+      padding: 0.25rem 0;
+    }
+
+    :deep(.p-paginator-first),
+    :deep(.p-paginator-last) {
+      display: none;
+    }
+
+    :deep(.p-paginator-page),
+    :deep(.p-paginator-prev),
+    :deep(.p-paginator-next) {
+      min-width: 2rem;
+      height: 2rem;
+      padding: 0;
+    }
   }
 }
 </style>
