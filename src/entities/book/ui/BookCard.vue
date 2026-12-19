@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { Book } from '../model/types'
 
 const props = defineProps<{
@@ -12,6 +12,15 @@ const emit = defineEmits<{
 }>()
 
 const imageFailed = ref(false)
+const imageLoaded = ref(false)
+
+watch(
+  () => props.book.coverUrl,
+  () => {
+    imageFailed.value = false
+    imageLoaded.value = false
+  },
+)
 
 const authorsText = computed(() =>
   props.book.authorNames.length > 0 ? props.book.authorNames.join(', ') : 'Невідомий автор',
@@ -27,63 +36,74 @@ function handleHover(): void {
   emit('hover', props.book)
 }
 
+function handleImageLoad(): void {
+  imageLoaded.value = true
+}
+
 function handleImageError(): void {
   imageFailed.value = true
 }
 </script>
 
 <template>
-  <article
-    class="book-card"
-    tabindex="0"
-    role="button"
-    :aria-label="`Відкрити деталі книги ${book.title}`"
-    @click="handleSelect"
-    @keydown.enter.prevent="handleSelect"
-    @keydown.space.prevent="handleSelect"
-    @mouseenter="handleHover"
-  >
-    <div class="book-card__cover-wrapper">
-      <img
-        v-if="hasCover && book.coverUrl"
-        :src="book.coverUrl"
-        :alt="`Обкладинка книги ${book.title}`"
-        class="book-card__cover"
-        loading="lazy"
-        @error="handleImageError"
-      />
-      <div v-else class="book-card__cover-placeholder" aria-hidden="true">
-        <i class="pi pi-book book-card__cover-icon" />
-        <span class="book-card__cover-fallback-text">Без обкладинки</span>
-      </div>
+  <article class="book-card" @mouseenter="handleHover">
+    <div
+      class="book-card__main"
+      tabindex="0"
+      role="button"
+      :aria-label="`Відкрити деталі книги ${book.title}`"
+      @click="handleSelect"
+      @keydown.enter.prevent="handleSelect"
+      @keydown.space.prevent="handleSelect"
+    >
+      <div class="book-card__cover-wrapper">
+        <div
+          v-if="!hasCover || !imageLoaded"
+          class="book-card__cover-placeholder"
+          aria-hidden="true"
+        >
+          <i class="pi pi-book book-card__cover-icon" />
+          <span v-if="!hasCover" class="book-card__cover-fallback-text">Без обкладинки</span>
+        </div>
 
-      <span v-if="book.ratingsAverage !== null" class="book-card__rating">
-        <i class="pi pi-star-fill" />
-        {{ book.ratingsAverage.toFixed(1) }}
-      </span>
-    </div>
+        <img
+          v-if="hasCover && book.coverUrl"
+          :src="book.coverUrl"
+          :alt="`Обкладинка книги ${book.title}`"
+          :class="['book-card__cover', { 'book-card__cover--loaded': imageLoaded }]"
+          loading="lazy"
+          @load="handleImageLoad"
+          @error="handleImageError"
+        />
 
-    <div class="book-card__body">
-      <h3 class="book-card__title" :title="book.title">
-        {{ book.title }}
-      </h3>
-      <p class="book-card__authors" :title="authorsText">
-        {{ authorsText }}
-      </p>
-
-      <div class="book-card__meta">
-        <span v-if="book.firstPublishYear" class="book-card__meta-item">
-          <i class="pi pi-calendar" />
-          {{ book.firstPublishYear }}
-        </span>
-        <span v-if="book.editionCount > 0" class="book-card__meta-item">
-          <i class="pi pi-copy" />
-          {{ book.editionCount }} вид.
+        <span v-if="book.ratingsAverage !== null" class="book-card__rating">
+          <i class="pi pi-star-fill" />
+          {{ book.ratingsAverage.toFixed(1) }}
         </span>
       </div>
+
+      <div class="book-card__body">
+        <h3 class="book-card__title" :title="book.title">
+          {{ book.title }}
+        </h3>
+        <p class="book-card__authors" :title="authorsText">
+          {{ authorsText }}
+        </p>
+
+        <div class="book-card__meta">
+          <span v-if="book.firstPublishYear" class="book-card__meta-item">
+            <i class="pi pi-calendar" />
+            {{ book.firstPublishYear }}
+          </span>
+          <span v-if="book.editionCount > 0" class="book-card__meta-item">
+            <i class="pi pi-copy" />
+            {{ book.editionCount }} вид.
+          </span>
+        </div>
+      </div>
     </div>
 
-    <div v-if="$slots.actions" class="book-card__actions" @click.stop>
+    <div v-if="$slots.actions" class="book-card__actions">
       <slot name="actions" :book="book" />
     </div>
   </article>
@@ -93,22 +113,33 @@ function handleImageError(): void {
 .book-card {
   display: flex;
   flex-direction: column;
+  height: 100%;
   background-color: var(--bt-surface);
   border: 1px solid var(--bt-border);
   border-radius: $border-radius-md;
   overflow: hidden;
-  cursor: pointer;
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
     border-color 0.18s ease;
 
   &:hover,
-  &:focus-visible {
+  &:focus-within {
     transform: translateY(-3px);
     border-color: var(--bt-accent);
     box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
-    outline: none;
+  }
+
+  &__main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--bt-accent);
+      outline-offset: -2px;
+    }
   }
 
   &__cover-wrapper {
@@ -119,15 +150,23 @@ function handleImageError(): void {
   }
 
   &__cover {
+    position: relative;
+    z-index: 1;
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+
+    &--loaded {
+      opacity: 1;
+    }
   }
 
   &__cover-placeholder {
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -136,11 +175,12 @@ function handleImageError(): void {
     padding: 1rem;
     text-align: center;
     color: var(--bt-text-muted);
+    background: linear-gradient(135deg, var(--bt-bg) 0%, var(--bt-border) 100%);
   }
 
   &__cover-icon {
     font-size: 2rem;
-    opacity: 0.6;
+    opacity: 0.5;
   }
 
   &__cover-fallback-text {
@@ -151,6 +191,7 @@ function handleImageError(): void {
     position: absolute;
     top: 0.5rem;
     right: 0.5rem;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;

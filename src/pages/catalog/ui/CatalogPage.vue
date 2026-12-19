@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onActivated, onDeactivated, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Book } from '@/entities/book'
 import { SearchBooks } from '@/features/search-books'
+import { SortBooks } from '@/features/sort-books'
+import { AppPagination } from '@/shared/ui'
 import { BookList } from '@/widgets/book-list'
 import { useBooksQuery } from '../model/useBooksQuery'
 
@@ -10,7 +12,35 @@ defineOptions({ name: 'CatalogPage' })
 
 const router = useRouter()
 
-const { books, total, query, loading, error, isEmpty, setQuery, retry } = useBooksQuery()
+const {
+  books,
+  total,
+  page,
+  pageSize,
+  query,
+  sort,
+  loading,
+  error,
+  isEmpty,
+  setQuery,
+  setSort,
+  setPage,
+  retry,
+} = useBooksQuery()
+
+const savedScrollY = ref(0)
+
+onDeactivated(() => {
+  savedScrollY.value = window.scrollY
+})
+
+onActivated(() => {
+  if (savedScrollY.value > 0) {
+    void nextTick(() => {
+      window.scrollTo({ top: savedScrollY.value, behavior: 'instant' })
+    })
+  }
+})
 
 const summaryText = computed(() => {
   if (loading.value) {
@@ -31,8 +61,15 @@ const emptyText = computed(() =>
     : 'Книг наразі не знайдено.',
 )
 
+const showPagination = computed(() => !error.value && books.value.length > 0)
+
 function handleSelectBook(book: Book): void {
   void router.push({ name: 'book-details', params: { id: book.id } })
+}
+
+function handlePageChange(nextPage: number): void {
+  setPage(nextPage)
+  window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 </script>
 
@@ -46,6 +83,7 @@ function handleSelectBook(book: Book): void {
 
       <div class="catalog-page__toolbar">
         <SearchBooks :model-value="query" @update:model-value="setQuery" />
+        <SortBooks :model-value="sort" :disabled="loading" @update:model-value="setSort" />
       </div>
     </header>
 
@@ -57,6 +95,15 @@ function handleSelectBook(book: Book): void {
       :empty-text="emptyText"
       @select="handleSelectBook"
       @retry="retry"
+    />
+
+    <AppPagination
+      v-if="showPagination"
+      :page="page"
+      :total-records="total"
+      :page-size="pageSize"
+      :disabled="loading"
+      @update:page="handlePageChange"
     />
   </section>
 </template>
@@ -98,7 +145,7 @@ function handleSelectBook(book: Book): void {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
-    flex: 1 1 20rem;
+    flex: 1 1 24rem;
     justify-content: flex-end;
 
     @media (max-width: $breakpoint-md) {
