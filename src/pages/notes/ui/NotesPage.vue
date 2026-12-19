@@ -26,6 +26,22 @@ async function handleSubmit(values: { bookId: string; bookTitle: string; content
 async function handleDelete(noteId: string): Promise<void> {
   await deleteNote(noteId)
 }
+
+function getNoteCountLabel(value: number): string {
+  const lastTwoDigits = value % 100
+  const lastDigit = value % 10
+
+  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
+    return 'нотаток'
+  }
+  if (lastDigit === 1) {
+    return 'нотатка'
+  }
+  if (lastDigit >= 2 && lastDigit <= 4) {
+    return 'нотатки'
+  }
+  return 'нотаток'
+}
 </script>
 
 <template>
@@ -35,7 +51,7 @@ async function handleDelete(noteId: string): Promise<void> {
         <h1 class="notes-page__title">Читацькі нотатки</h1>
         <p class="notes-page__subtitle">Створюй і редагуй особисті нотатки до книг.</p>
       </div>
-      <span class="notes-page__count">{{ count }} нотаток</span>
+      <span class="notes-page__count">{{ count }} {{ getNoteCountLabel(count) }}</span>
     </header>
 
     <NoteForm

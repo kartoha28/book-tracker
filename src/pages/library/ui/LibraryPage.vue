@@ -2,18 +2,22 @@
 import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { RouterLink } from 'vue-router'
+import ProgressBar from 'primevue/progressbar'
 import {
   READING_STATUSES,
   READING_STATUS_LABELS,
   useLibraryStore,
   type ReadingStatus,
 } from '@/entities/library'
+import { useReadingGoalStore } from '@/entities/reading-goal'
 import { ReadingStatusControl } from '@/features/reading-status'
 
 type LibraryFilter = ReadingStatus | 'all'
 
 const libraryStore = useLibraryStore()
 const { entries, count, statusCounts } = storeToRefs(libraryStore)
+const readingGoalStore = useReadingGoalStore()
+const { yearlyGoal } = storeToRefs(readingGoalStore)
 const statusFilter = ref<LibraryFilter>('all')
 const failedCovers = ref(new Set<string>())
 
@@ -26,6 +30,11 @@ const filteredEntries = computed(() =>
 const hasNoBooks = computed(() => entries.value.length === 0)
 const hasNoFilteredBooks = computed(
   () => entries.value.length > 0 && filteredEntries.value.length === 0,
+)
+const goalProgress = computed(() =>
+  yearlyGoal.value > 0
+    ? Math.min(Math.round((statusCounts.value.finished / yearlyGoal.value) * 100), 100)
+    : 0,
 )
 
 function handleCoverError(bookId: string): void {
@@ -60,6 +69,23 @@ function handleCoverError(bookId: string): void {
       </div>
     </header>
 
+    <section class="library-page__goal" aria-labelledby="library-goal-title">
+      <div class="library-page__goal-heading">
+        <h2 id="library-goal-title" class="library-page__goal-title">
+          Річна ціль читання
+        </h2>
+        <p class="library-page__goal-progress">
+          Прочитано: <strong>{{ statusCounts.finished }}</strong> з
+          <strong>{{ yearlyGoal }}</strong> книг ({{ goalProgress }}%)
+        </p>
+      </div>
+      <ProgressBar
+        :value="goalProgress"
+        :show-value="false"
+        :aria-label="`Прогрес річної цілі: ${goalProgress}%`"
+      />
+    </section>
+
     <div v-if="hasNoBooks" class="library-page__empty">
       <i class="pi pi-book library-page__empty-icon" aria-hidden="true" />
       <h2 class="library-page__empty-title">Бібліотека поки порожня</h2>
@@ -79,24 +105,43 @@ function handleCoverError(bookId: string): void {
     <ul v-else class="library-page__list" aria-label="Книги у вашій бібліотеці">
       <li v-for="entry in filteredEntries" :key="entry.id" class="library-page__item">
         <article class="library-page__book">
-          <div class="library-page__cover">
-            <img
-              v-if="entry.coverUrl && !failedCovers.has(entry.id)"
-              :src="entry.coverUrl"
-              :alt="`Обкладинка книги ${entry.title}`"
-              loading="lazy"
-              @error="handleCoverError(entry.id)"
-            />
-            <div v-else class="library-page__cover-placeholder" aria-hidden="true">
-              <i class="pi pi-book" />
-              <span>Без обкладинки</span>
+          <RouterLink
+            :to="{ name: 'book-details', params: { id: entry.id } }"
+            class="library-page__cover-link"
+            :aria-label="`Відкрити деталі книги ${entry.title}`"
+          >
+            <div class="library-page__cover">
+              <img
+                v-if="entry.coverUrl && !failedCovers.has(entry.id)"
+                :src="entry.coverUrl"
+                :alt="`Обкладинка книги ${entry.title}`"
+                loading="lazy"
+                @error="handleCoverError(entry.id)"
+              />
+              <div v-else class="library-page__cover-placeholder" aria-hidden="true">
+                <i class="pi pi-book" />
+                <span>Без обкладинки</span>
+              </div>
             </div>
-          </div>
+          </RouterLink>
 
           <div class="library-page__book-info">
             <h2 class="library-page__book-title" :title="entry.title">
-              {{ entry.title }}
+              <RouterLink
+                :to="{ name: 'book-details', params: { id: entry.id } }"
+                class="library-page__book-link"
+              >
+                {{ entry.title }}
+              </RouterLink>
             </h2>
+            <span
+              v-if="readingGoalStore.getRating(entry.id) !== undefined"
+              class="library-page__rating"
+              :aria-label="`Ваша оцінка: ${readingGoalStore.getRating(entry.id)} з 5`"
+            >
+              <i class="pi pi-star-fill" aria-hidden="true" />
+              {{ readingGoalStore.getRating(entry.id) }}/5
+            </span>
             <p class="library-page__authors">
               {{
                 entry.authorNames.length > 0
@@ -143,6 +188,43 @@ function handleCoverError(bookId: string): void {
   &__subtitle {
     margin: 0.4rem 0 0;
     color: var(--bt-text-muted);
+  }
+
+  &__goal {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--bt-border);
+    border-radius: $border-radius-md;
+    background: var(--bt-surface);
+
+    :deep(.p-progressbar) {
+      height: 0.65rem;
+      background: var(--bt-bg);
+    }
+
+    :deep(.p-progressbar-value) {
+      background: var(--bt-accent);
+    }
+  }
+
+  &__goal-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+  }
+
+  &__goal-title {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  &__goal-progress {
+    margin: 0;
+    color: var(--bt-text-muted);
+    font-size: 0.9rem;
   }
 
   &__filter {
@@ -206,6 +288,17 @@ function handleCoverError(bookId: string): void {
     }
   }
 
+  &__cover-link {
+    display: block;
+    min-width: 0;
+    border-radius: $border-radius-sm;
+
+    &:focus-visible {
+      outline: 2px solid var(--bt-accent);
+      outline-offset: 3px;
+    }
+  }
+
   &__cover-placeholder {
     display: flex;
     height: 100%;
@@ -236,6 +329,38 @@ function handleCoverError(bookId: string): void {
     line-height: 1.35;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
+  }
+
+  &__book-link {
+    &:hover {
+      color: var(--bt-accent);
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--bt-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  &__rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.4rem;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--bt-border);
+    border-radius: 999px;
+    background: var(--bt-bg);
+    color: var(--bt-text);
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    .pi {
+      color: #f59e0b;
+      font-size: 0.75rem;
+    }
   }
 
   &__authors,

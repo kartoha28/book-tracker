@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import Rating from 'primevue/rating'
 import { useToast } from 'primevue/usetoast'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
@@ -78,21 +79,17 @@ const submitForm = handleSubmit((values) => {
     </p>
 
     <div class="reading-review-form__field">
-      <label class="reading-review-form__label" for="book-rating">Оцінка книги</label>
-      <select
-        id="book-rating"
-        v-model.number="rating"
+      <label id="book-rating-label" class="reading-review-form__label">Оцінка книги</label>
+      <Rating
+        v-model="rating"
         v-bind="ratingAttrs"
-        class="reading-review-form__input"
+        class="reading-review-form__rating"
+        :stars="5"
+        :cancel="false"
+        aria-labelledby="book-rating-label"
         :aria-invalid="Boolean(errors.rating)"
         :aria-describedby="errors.rating ? 'book-rating-error' : undefined"
-      >
-        <option :value="1">1 — Не сподобалась</option>
-        <option :value="2">2 — Посередня</option>
-        <option :value="3">3 — Нормальна</option>
-        <option :value="4">4 — Хороша</option>
-        <option :value="5">5 — Чудова</option>
-      </select>
+      />
       <small v-if="errors.rating" id="book-rating-error" class="reading-review-form__error">
         {{ errors.rating }}
       </small>
@@ -132,7 +129,10 @@ const submitForm = handleSubmit((values) => {
 <style scoped lang="scss">
 .reading-review-form {
   display: grid;
+  width: 100%;
+  max-width: 38rem;
   gap: 1rem;
+  margin-inline: auto;
   padding: 1.25rem;
   border: 1px solid var(--bt-border);
   border-radius: $border-radius-md;
@@ -171,6 +171,10 @@ const submitForm = handleSubmit((values) => {
     &[aria-invalid='true'] {
       border-color: #dc2626;
     }
+  }
+
+  &__rating {
+    align-self: start;
   }
 
   &__error {
