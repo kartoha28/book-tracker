@@ -140,4 +140,16 @@ function handleStatusChange(event: Event): void {
     }
   }
 }
+
+.app-dark .reading-status-control__remove {
+  border-color: rgba(248, 113, 113, 0.5);
+  background-color: rgba(248, 113, 113, 0.12);
+  color: #fca5a5;
+
+  &:hover {
+    border-color: #ef4444;
+    background-color: #ef4444;
+    color: #fff;
+  }
+}
 </style>
