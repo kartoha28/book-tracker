@@ -10,7 +10,7 @@ const props = withDefaults(
     delay?: number
   }>(),
   {
-    placeholder: 'Пошук за назвою, автором або темою…',
+    placeholder: 'Пошук книг або авторів…',
     delay: 400,
   },
 )
@@ -70,6 +70,6 @@ function handleSubmit(): void {
 <style scoped lang="scss">
 .search-books {
   width: 100%;
-  max-width: 28rem;
+  flex: 1 1 18rem;
 }
 </style>
