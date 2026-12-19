@@ -3,7 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Tag from 'primevue/tag'
 import { AuthorCard } from '@/entities/author'
+import { ReadingStatusControl } from '@/features/reading-status'
 import { ReadingReviewForm } from '@/features/reading-review-form'
+import type { LibraryBook } from '@/entities/library'
 import { AsyncState, BaseButton, BaseCard } from '@/shared/ui'
 import { useBookDetails } from '../model/useBookDetails'
 
@@ -20,6 +22,18 @@ const { book, authors, isLoading, isAuthorsLoading, error, retry } = useBookDeta
 const coverFailed = ref(false)
 
 const authorNames = computed(() => authors.value.map((author) => author.name).join(', '))
+const libraryBook = computed<LibraryBook | null>(() => {
+  if (!book.value) {
+    return null
+  }
+
+  return {
+    id: book.value.id,
+    title: book.value.title,
+    authorNames: authors.value.map((author) => author.name),
+    coverUrl: book.value.coverUrl,
+  }
+})
 
 const authorsTitle = computed(() => (authors.value.length > 1 ? 'Про авторів' : 'Про автора'))
 
@@ -112,6 +126,12 @@ function goBack(): void {
                 <i class="pi pi-external-link" aria-hidden="true" />
               </a>
             </div>
+
+            <ReadingStatusControl
+              v-if="libraryBook"
+              :book="libraryBook"
+              class="book-details-page__reading-status"
+            />
           </div>
         </article>
 
