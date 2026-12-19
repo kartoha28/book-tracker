@@ -70,6 +70,11 @@ function handleSubmit(): void {
 <style scoped lang="scss">
 .search-books {
   width: 100%;
-  flex: 1 1 18rem;
+  flex: 1 1 auto;
+  min-width: 0;
+
+  @media (max-width: $breakpoint-sm) {
+    flex: none;
+  }
 }
 </style>
