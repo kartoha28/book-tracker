@@ -17,6 +17,7 @@ const libraryStore = useLibraryStore()
 const notesStore = useNotesStore()
 
 const isMenuOpen = ref(false)
+const isDarkMode = ref(document.documentElement.classList.contains('app-dark'))
 
 const navItems = computed<NavItem[]>(() => [
   { to: '/', label: 'Каталог', icon: 'pi pi-search', exact: true },
@@ -30,6 +31,13 @@ function toggleMenu(): void {
 
 function closeMenu(): void {
   isMenuOpen.value = false
+}
+
+function toggleTheme(): void {
+  const nextIsDarkMode = !isDarkMode.value
+  localStorage.setItem('book-tracker-theme', nextIsDarkMode ? 'dark' : 'light')
+  document.documentElement.classList.toggle('app-dark', nextIsDarkMode)
+  isDarkMode.value = nextIsDarkMode
 }
 
 function handleKeydown(event: KeyboardEvent): void {
@@ -85,6 +93,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
             </span>
           </RouterLink>
         </nav>
+
+        <button
+          type="button"
+          class="app-header__theme"
+          :aria-pressed="isDarkMode"
+          :aria-label="isDarkMode ? 'Увімкнути світлу тему' : 'Увімкнути темну тему'"
+          @click="toggleTheme"
+        >
+          <i :class="isDarkMode ? 'pi pi-sun' : 'pi pi-moon'" aria-hidden="true" />
+          <span>{{ isDarkMode ? 'Світла тема' : 'Темна тема' }}</span>
+        </button>
 
         <div v-if="$slots.actions" class="app-header__actions">
           <slot name="actions" />
@@ -162,6 +181,31 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
     align-items: center;
   }
 
+  &__theme {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--bt-border);
+    border-radius: $border-radius-sm;
+    background: var(--bt-bg);
+    color: var(--bt-text);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--bt-accent);
+      color: var(--bt-accent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--bt-accent);
+      outline-offset: 2px;
+    }
+  }
+
   &__burger {
     display: none;
     padding: 0.5rem;
@@ -200,6 +244,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
       flex-direction: column;
       align-items: stretch;
       gap: 0.25rem;
+    }
+
+    &__theme {
+      align-self: flex-start;
     }
 
     &__link {
