@@ -51,7 +51,8 @@ function handleChange(value: BookSortOption): void {
 
 <style scoped lang="scss">
 .sort-books {
-  min-width: 13rem;
+  width: 13.5rem;
+  flex-shrink: 0;
 
   &__select {
     width: 100%;
@@ -59,7 +60,6 @@ function handleChange(value: BookSortOption): void {
 
   @media (max-width: $breakpoint-sm) {
     width: 100%;
-    min-width: 0;
   }
 }
 </style>

@@ -36,7 +36,12 @@ function handleHover(): void {
   emit('hover', props.book)
 }
 
-function handleImageLoad(): void {
+function handleImageLoad(event: Event): void {
+  const img = event.target as HTMLImageElement | null
+  if (img && (img.naturalWidth <= 1 || img.naturalHeight <= 1)) {
+    imageFailed.value = true
+    return
+  }
   imageLoaded.value = true
 }
 
@@ -144,7 +149,7 @@ function handleImageError(): void {
 
   &__cover-wrapper {
     position: relative;
-    aspect-ratio: 2 / 3;
+    aspect-ratio: 3 / 4;
     background-color: var(--bt-bg);
     overflow: hidden;
   }
@@ -155,6 +160,7 @@ function handleImageError(): void {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center top;
     display: block;
     opacity: 0;
     transition: opacity 0.2s ease;
@@ -207,13 +213,13 @@ function handleImageError(): void {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.85rem;
+    gap: 0.3rem;
+    padding: 0.7rem 0.75rem;
   }
 
   &__title {
     margin: 0;
-    font-size: 0.98rem;
+    font-size: 0.93rem;
     font-weight: 600;
     line-height: 1.3;
     display: -webkit-box;
@@ -248,8 +254,43 @@ function handleImageError(): void {
   }
 
   &__actions {
-    padding: 0.65rem 0.85rem;
+    padding: 0.55rem 0.65rem;
     border-top: 1px solid var(--bt-border);
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: $breakpoint-sm) {
+    &__main {
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    &__cover-wrapper {
+      width: 90px;
+      aspect-ratio: auto;
+      min-height: 132px;
+      flex-shrink: 0;
+    }
+
+    &__cover-icon {
+      font-size: 1.5rem;
+    }
+
+    &__cover-fallback-text {
+      font-size: 0.7rem;
+    }
+
+    &__rating {
+      top: 0.35rem;
+      right: 0.35rem;
+      padding: 0.15rem 0.4rem;
+      font-size: 0.72rem;
+    }
+
+    &__body {
+      min-width: 0;
+      padding: 0.75rem;
+    }
   }
 }
 </style>

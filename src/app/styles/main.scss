@@ -4,7 +4,8 @@
   --bt-border: #e2e8f0;
   --bt-text: #0f172a;
   --bt-text-muted: #475569;
-  --bt-accent: #10b981;
+  --bt-accent: #059669;
+  --bt-accent-hover: #047857;
 }
 
 .app-dark {
@@ -13,7 +14,8 @@
   --bt-border: #334155;
   --bt-text: #f1f5f9;
   --bt-text-muted: #94a3b8;
-  --bt-accent: #34d399;
+  --bt-accent: #10b981;
+  --bt-accent-hover: #059669;
 }
 
 *,
@@ -31,9 +33,6 @@ body {
   background-color: var(--bt-bg);
   color: var(--bt-text);
   line-height: 1.5;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
 }
 
 a {
