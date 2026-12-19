@@ -254,8 +254,9 @@ function handleImageError(): void {
   }
 
   &__actions {
-    padding: 0.65rem 0.85rem;
+    padding: 0.55rem 0.65rem;
     border-top: 1px solid var(--bt-border);
+    font-size: 0.82rem;
   }
 
   @media (max-width: $breakpoint-sm) {
