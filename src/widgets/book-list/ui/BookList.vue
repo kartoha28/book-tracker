@@ -51,8 +51,8 @@ const emit = defineEmits<{
 <style scoped lang="scss">
 .book-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 1.15rem;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 1rem;
 
   &__item {
     display: flex;

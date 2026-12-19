@@ -89,6 +89,37 @@ function handleHoverBook(book: Book): void {
 onDeactivated(cancelPrefetch)
 onBeforeUnmount(cancelPrefetch)
 
+interface GenreOption {
+  label: string
+  query: string
+}
+
+const GENRE_OPTIONS: readonly GenreOption[] = [
+  { label: 'Усі', query: '' },
+  { label: 'Художня', query: 'subject:fiction' },
+  { label: 'Фентезі', query: 'subject:fantasy' },
+  { label: 'Фантастика', query: 'subject:science_fiction' },
+  { label: 'Класика', query: 'subject:classics' },
+  { label: 'Детективи', query: 'subject:mystery' },
+  { label: 'Трилери', query: 'subject:thriller' },
+  { label: 'Романтика', query: 'subject:romance' },
+  { label: 'Історія', query: 'subject:history' },
+  { label: 'Біографії', query: 'subject:biography' },
+  { label: 'Психологія', query: 'subject:psychology' },
+  { label: 'Програмування', query: 'subject:programming' },
+]
+
+function isGenreActive(genreQuery: string): boolean {
+  return query.value.trim().toLowerCase() === genreQuery.toLowerCase()
+}
+
+function handleGenreSelect(genreQuery: string): void {
+  if (isGenreActive(genreQuery)) {
+    return
+  }
+  setQuery(genreQuery)
+}
+
 function handlePageChange(nextPage: number): void {
   setPage(nextPage)
   window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -106,6 +137,22 @@ function handlePageChange(nextPage: number): void {
       <div class="catalog-page__toolbar">
         <SearchBooks :model-value="query" @update:model-value="setQuery" />
         <SortBooks :model-value="sort" :disabled="loading" @update:model-value="setSort" />
+      </div>
+
+      <div class="catalog-page__genres" role="group" aria-label="Фільтр за жанрами">
+        <button
+          v-for="genre in GENRE_OPTIONS"
+          :key="genre.label"
+          type="button"
+          :class="[
+            'catalog-page__genre-chip',
+            { 'catalog-page__genre-chip--active': isGenreActive(genre.query) },
+          ]"
+          :disabled="loading"
+          @click="handleGenreSelect(genre.query)"
+        >
+          {{ genre.label }}
+        </button>
       </div>
     </header>
 
@@ -172,6 +219,63 @@ function handlePageChange(nextPage: number): void {
     @media (max-width: $breakpoint-sm) {
       flex-direction: column;
       align-items: stretch;
+    }
+  }
+
+  &__genres {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    scrollbar-width: thin;
+
+    &::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: var(--bt-border);
+      border-radius: 999px;
+    }
+  }
+
+  &__genre-chip {
+    flex-shrink: 0;
+    padding: 0.32rem 0.75rem;
+    border: 1px solid var(--bt-border);
+    border-radius: $border-radius-sm;
+    background-color: var(--bt-surface);
+    color: var(--bt-text-muted);
+    font: inherit;
+    font-size: 0.83rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease,
+      background-color 0.15s ease;
+
+    &:hover:not(:disabled) {
+      border-color: var(--bt-accent);
+      color: var(--bt-accent);
+    }
+
+    &--active {
+      border-color: var(--bt-accent);
+      background-color: var(--bt-accent);
+      color: #fff;
+
+      &:hover:not(:disabled) {
+        color: #fff;
+        background-color: var(--bt-accent-hover);
+      }
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
   }
 }

@@ -149,11 +149,7 @@ function handleImageError(): void {
 
   &__cover-wrapper {
     position: relative;
-    height: 240px;
-    padding: 0.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    aspect-ratio: 3 / 4;
     background-color: var(--bt-bg);
     overflow: hidden;
   }
@@ -161,13 +157,10 @@ function handleImageError(): void {
   &__cover {
     position: relative;
     z-index: 1;
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
+    width: 100%;
     height: 100%;
-    object-fit: contain;
-    border-radius: 4px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    object-fit: cover;
+    object-position: center top;
     display: block;
     opacity: 0;
     transition: opacity 0.2s ease;
@@ -220,13 +213,13 @@ function handleImageError(): void {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.85rem;
+    gap: 0.3rem;
+    padding: 0.7rem 0.75rem;
   }
 
   &__title {
     margin: 0;
-    font-size: 0.98rem;
+    font-size: 0.93rem;
     font-weight: 600;
     line-height: 1.3;
     display: -webkit-box;
@@ -272,10 +265,9 @@ function handleImageError(): void {
     }
 
     &__cover-wrapper {
-      width: 96px;
-      height: auto;
+      width: 90px;
+      aspect-ratio: auto;
       min-height: 132px;
-      padding: 0.4rem;
       flex-shrink: 0;
     }
 
