@@ -16,6 +16,7 @@ export interface Book {
 
 export interface BooksSearchParams {
   query: string
+  genre?: string
   page: number
   limit?: number
   sort?: BookSortOption

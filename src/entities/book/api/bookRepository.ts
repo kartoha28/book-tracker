@@ -23,14 +23,23 @@ export const bookRepository = {
     signal?: AbortSignal,
   ): Promise<BooksSearchResult> {
     const trimmedQuery = params.query.trim()
+    const trimmedGenre = params.genre?.trim() ?? ''
     const limit = params.limit ?? API_CONFIG.DEFAULT_PAGE_SIZE
     const page = Math.max(1, params.page)
     const sort = params.sort && params.sort !== 'relevance' ? params.sort : undefined
 
+    const queryParts: string[] = []
+    if (trimmedQuery) {
+      queryParts.push(trimmedQuery)
+    }
+    if (trimmedGenre) {
+      queryParts.push(`subject:${trimmedGenre}`)
+    }
+
     const dto = await openLibraryClient.get<OpenLibrarySearchResponseDto>('/search.json', {
       signal,
       params: {
-        q: trimmedQuery || DEFAULT_CATALOG_QUERY,
+        q: queryParts.length > 0 ? queryParts.join(' ') : DEFAULT_CATALOG_QUERY,
         page,
         limit,
         sort,

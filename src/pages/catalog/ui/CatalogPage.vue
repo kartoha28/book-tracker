@@ -18,11 +18,13 @@ const {
   page,
   pageSize,
   query,
+  genre,
   sort,
   loading,
   error,
   isEmpty,
   setQuery,
+  setGenre,
   setSort,
   setPage,
   retry,
@@ -42,6 +44,34 @@ onActivated(() => {
   }
 })
 
+interface GenreOption {
+  label: string
+  value: string
+}
+
+const GENRE_OPTIONS: readonly GenreOption[] = [
+  { label: 'Усі', value: '' },
+  { label: 'Художня', value: 'fiction' },
+  { label: 'Фентезі', value: 'fantasy' },
+  { label: 'Фантастика', value: 'science_fiction' },
+  { label: 'Класика', value: 'classics' },
+  { label: 'Детективи', value: 'mystery' },
+  { label: 'Трилери', value: 'thriller' },
+  { label: 'Романтика', value: 'romance' },
+  { label: 'Історія', value: 'history' },
+  { label: 'Біографії', value: 'biography' },
+  { label: 'Психологія', value: 'psychology' },
+  { label: 'Програмування', value: 'programming' },
+]
+
+const activeGenreLabel = computed(() => {
+  const current = genre.value.trim().toLowerCase()
+  if (!current) {
+    return null
+  }
+  return GENRE_OPTIONS.find((item) => item.value === current)?.label ?? current
+})
+
 const summaryText = computed(() => {
   if (loading.value) {
     return 'Шукаємо книги в Open Library…'
@@ -49,17 +79,33 @@ const summaryText = computed(() => {
   if (error.value) {
     return 'Сталася помилка під час завантаження каталогу'
   }
-  if (query.value.trim()) {
-    return `За запитом «${query.value.trim()}» знайдено ${total.value.toLocaleString('uk-UA')} книг`
+  const countText = total.value.toLocaleString('uk-UA')
+  const trimmedQuery = query.value.trim()
+  if (trimmedQuery && activeGenreLabel.value) {
+    return `За запитом «${trimmedQuery}» у жанрі «${activeGenreLabel.value}» знайдено ${countText} книг`
   }
-  return `У каталозі знайдено ${total.value.toLocaleString('uk-UA')} книг`
+  if (trimmedQuery) {
+    return `За запитом «${trimmedQuery}» знайдено ${countText} книг`
+  }
+  if (activeGenreLabel.value) {
+    return `У жанрі «${activeGenreLabel.value}» знайдено ${countText} книг`
+  }
+  return `У каталозі знайдено ${countText} книг`
 })
 
-const emptyText = computed(() =>
-  query.value.trim()
-    ? `За запитом «${query.value.trim()}» нічого не знайдено. Спробуйте змінити ключові слова.`
-    : 'Книг наразі не знайдено.',
-)
+const emptyText = computed(() => {
+  const trimmedQuery = query.value.trim()
+  if (trimmedQuery && activeGenreLabel.value) {
+    return `За запитом «${trimmedQuery}» у жанрі «${activeGenreLabel.value}» нічого не знайдено.`
+  }
+  if (trimmedQuery) {
+    return `За запитом «${trimmedQuery}» нічого не знайдено. Спробуйте змінити ключові слова.`
+  }
+  if (activeGenreLabel.value) {
+    return `У жанрі «${activeGenreLabel.value}» книг не знайдено.`
+  }
+  return 'Книг наразі не знайдено.'
+})
 
 const showPagination = computed(() => !error.value && books.value.length > 0)
 
@@ -89,35 +135,15 @@ function handleHoverBook(book: Book): void {
 onDeactivated(cancelPrefetch)
 onBeforeUnmount(cancelPrefetch)
 
-interface GenreOption {
-  label: string
-  query: string
+function isGenreActive(genreValue: string): boolean {
+  return genre.value.trim().toLowerCase() === genreValue.toLowerCase()
 }
 
-const GENRE_OPTIONS: readonly GenreOption[] = [
-  { label: 'Усі', query: '' },
-  { label: 'Художня', query: 'subject:fiction' },
-  { label: 'Фентезі', query: 'subject:fantasy' },
-  { label: 'Фантастика', query: 'subject:science_fiction' },
-  { label: 'Класика', query: 'subject:classics' },
-  { label: 'Детективи', query: 'subject:mystery' },
-  { label: 'Трилери', query: 'subject:thriller' },
-  { label: 'Романтика', query: 'subject:romance' },
-  { label: 'Історія', query: 'subject:history' },
-  { label: 'Біографії', query: 'subject:biography' },
-  { label: 'Психологія', query: 'subject:psychology' },
-  { label: 'Програмування', query: 'subject:programming' },
-]
-
-function isGenreActive(genreQuery: string): boolean {
-  return query.value.trim().toLowerCase() === genreQuery.toLowerCase()
-}
-
-function handleGenreSelect(genreQuery: string): void {
-  if (isGenreActive(genreQuery)) {
+function handleGenreSelect(genreValue: string): void {
+  if (isGenreActive(genreValue)) {
     return
   }
-  setQuery(genreQuery)
+  setGenre(genreValue)
 }
 
 function handlePageChange(nextPage: number): void {
@@ -141,17 +167,17 @@ function handlePageChange(nextPage: number): void {
 
       <div class="catalog-page__genres" role="group" aria-label="Фільтр за жанрами">
         <button
-          v-for="genre in GENRE_OPTIONS"
-          :key="genre.label"
+          v-for="item in GENRE_OPTIONS"
+          :key="item.label"
           type="button"
           :class="[
             'catalog-page__genre-chip',
-            { 'catalog-page__genre-chip--active': isGenreActive(genre.query) },
+            { 'catalog-page__genre-chip--active': isGenreActive(item.value) },
           ]"
           :disabled="loading"
-          @click="handleGenreSelect(genre.query)"
+          @click="handleGenreSelect(item.value)"
         >
-          {{ genre.label }}
+          {{ item.label }}
         </button>
       </div>
     </header>
