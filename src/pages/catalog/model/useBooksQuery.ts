@@ -51,6 +51,7 @@ export function useBooksQuery() {
   const pageSize = API_CONFIG.DEFAULT_PAGE_SIZE
 
   const query = computed(() => extractFirstQueryParam(route.query.q))
+  const genre = computed(() => extractFirstQueryParam(route.query.genre))
   const sort = computed<BookSortOption>(() => parseSortOption(route.query.sort))
   const page = computed(() => parsePageParam(route.query.page))
   const isEmpty = computed(() => !loading.value && !error.value && books.value.length === 0)
@@ -72,6 +73,7 @@ export function useBooksQuery() {
       const result = await bookRepository.searchBooks(
         {
           query: query.value,
+          genre: genre.value,
           sort: sort.value,
           page: page.value,
           limit: pageSize,
@@ -104,16 +106,21 @@ export function useBooksQuery() {
 
   function updateRouteQuery(next: {
     q?: string
+    genre?: string
     sort?: BookSortOption
     page?: number
   }): Promise<unknown> {
     const nextQ = (next.q ?? query.value).trim()
+    const nextGenre = (next.genre ?? genre.value).trim()
     const nextSort = next.sort ?? sort.value
     const nextPage = next.page ?? page.value
 
     const nextQuery: LocationQueryRaw = {}
     if (nextQ) {
       nextQuery.q = nextQ
+    }
+    if (nextGenre) {
+      nextQuery.genre = nextGenre
     }
     if (nextSort !== 'relevance') {
       nextQuery.sort = nextSort
@@ -130,6 +137,13 @@ export function useBooksQuery() {
       return
     }
     void updateRouteQuery({ q: nextQuery, page: 1 })
+  }
+
+  function setGenre(nextGenre: string): void {
+    if (nextGenre.trim() === genre.value.trim()) {
+      return
+    }
+    void updateRouteQuery({ genre: nextGenre, page: 1 })
   }
 
   function setSort(nextSort: BookSortOption): void {
@@ -152,7 +166,7 @@ export function useBooksQuery() {
   }
 
   watch(
-    [query, sort, page],
+    [query, genre, sort, page],
     () => {
       if (route.name !== 'catalog') {
         return
@@ -173,11 +187,13 @@ export function useBooksQuery() {
     page,
     pageSize,
     query,
+    genre,
     sort,
     loading,
     error,
     isEmpty,
     setQuery,
+    setGenre,
     setSort,
     setPage,
     retry,
